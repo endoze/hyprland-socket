@@ -1,0 +1,22 @@
+{
+    "branch": "unknown",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "version": "0.57.0",
+    "dirty": false,
+    "commit_message": "unknown",
+    "commit_date": "2026-10-31",
+    "tag": "v0.57.0",
+    "commits": "0",
+    "buildAquamarine": "0.15.1",
+    "buildHyprlang": "0.6.8",
+    "buildHyprutils": "0.14.3",
+    "buildHyprcursor": "0.1.13",
+    "buildHyprgraphics": "0.5.1",
+    "systemAquamarine": "unknown",
+    "systemHyprlang": "unknown",
+    "systemHyprutils": "unknown",
+    "systemHyprcursor": "unknown",
+    "systemHyprgraphics": "unknown",
+    "abiHash": "0123456789abcdef0123456789abcdef01234567_aq_0.15_hu_0.14_hg_0.5_hc_0.1_hlg_0.6",
+    "flags": ["debug"]
+}

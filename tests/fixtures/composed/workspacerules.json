@@ -1,0 +1,19 @@
+[{
+    "workspaceString": "name:code, misc",
+    "enabled": true,
+    "monitor": "desc:Example Corp Display 27",
+    "default": true,
+    "persistent": false,
+    "gapsIn": [1, 2, 3, 4],
+    "gapsOut": [5, 6, 7, 8],
+    "borderSize": 2,
+    "border": true,
+    "rounding": false,
+    "decorate": true,
+    "shadow": false,
+    "defaultName": "code",
+    "onCreatedEmpty": "example-editor \"main\""
+},{
+    "workspaceString": "special:notes",
+    "enabled": false
+}]

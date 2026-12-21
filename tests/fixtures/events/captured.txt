@@ -1,0 +1,48 @@
+createworkspace>>3
+createworkspacev2>>3,3
+monitoradded>>HS-TEST
+monitoraddedv2>>0,HS-TEST,
+openlayer>>example-panel
+focusedmon>>HS-TEST,3
+focusedmonv2>>HS-TEST,3
+destroyworkspace>>3
+destroyworkspacev2>>3,3
+openwindow>>5581c0a10030,41,org.example.editor,Example page, with a comma
+windowtitle>>5581c0a10030
+windowtitlev2>>5581c0a10030,Example draft, second version
+activewindow>>org.example.editor,Example draft, second version
+activewindowv2>>5581c0a10030
+renameworkspace>>41,code, misc
+changefloatingmode>>5581c0a10030,1
+pin>>5581c0a10030,1
+fullscreen>>1
+changeworkspaceid>>41,42
+togglegroup>>1,5581c0a10030
+moveintogroup>>5581c0a10040
+moveoutofgroup>>5581c0a10040
+togglegroup>>0,5581c0a10030
+minimized>>5581c0a10030,1
+createworkspace>>notes, misc
+createworkspacev2>>notes, misc,notes, misc
+movewindow>>5581c0a10040,notes, misc
+movewindowv2>>5581c0a10040,notes, misc,notes, misc
+workspace>>notes, misc
+workspacev2>>notes, misc,notes, misc
+moveworkspace>>42,DP-3
+moveworkspacev2>>42,code, misc,DP-3
+createworkspace>>special:chat
+createworkspacev2>>special:chat,special:chat
+activespecial>>special:chat,HS-TEST
+activespecialv2>>special:chat,special:chat,HS-TEST
+activespecial>>,HS-TEST
+activespecialv2>>,,HS-TEST
+closewindow>>5581c0a10030
+activewindow>>,
+activewindowv2>>
+destroyworkspace>>notes, misc
+destroyworkspacev2>>notes, misc,notes, misc
+focusedmon>>DP-3,1
+focusedmonv2>>DP-3,1
+monitorremoved>>HS-TEST
+monitorremovedv2>>0,HS-TEST,
+closelayer>>example-panel

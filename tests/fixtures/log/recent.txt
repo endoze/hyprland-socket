@@ -1,0 +1,4 @@
+DEBUG ]: [example] Example Corp display connected
+WARN ]: [example] a message
+over two lines
+DEBUG ]: [example] title ÿþ changed

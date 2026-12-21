@@ -42,6 +42,32 @@ pub trait Request {
   fn decode(&self, reply: &str) -> Result<Self::Reply>;
 }
 
+/// A borrowed request is sent like the request itself.
+impl<R: Request + ?Sized> Request for &R {
+  type Reply = R::Reply;
+
+  fn encode(&self) -> String {
+    (**self).encode()
+  }
+
+  fn decode(&self, reply: &str) -> Result<Self::Reply> {
+    (**self).decode(reply)
+  }
+}
+
+/// A boxed request is sent like the request itself.
+impl<R: Request + ?Sized> Request for Box<R> {
+  type Reply = R::Reply;
+
+  fn encode(&self) -> String {
+    (**self).encode()
+  }
+
+  fn decode(&self, reply: &str) -> Result<Self::Reply> {
+    (**self).decode(reply)
+  }
+}
+
 /// Any request, sent as written, whose reply is returned unchanged. Covers
 /// requests this crate does not type.
 ///
@@ -75,10 +101,7 @@ impl Request for Raw {
 }
 
 /// Decodes the JSON `reply` to `request`.
-pub(crate) fn decode_json<T: DeserializeOwned>(
-  request: &impl Request<Reply = T>,
-  reply: &str,
-) -> Result<T> {
+pub(crate) fn decode_json<T: DeserializeOwned>(request: &impl Request, reply: &str) -> Result<T> {
   serde_json::from_str(reply).map_err(|source| Error::Decode {
     request: request.encode(),
     reply: reply.to_owned(),
@@ -96,5 +119,18 @@ pub(crate) fn decode_ok(command: &impl Request<Reply = ()>, reply: &str) -> Resu
       command: command.encode(),
       reply: reply.to_owned(),
     })
+  }
+}
+
+/// Returns `request` if Hyprland, which ends an argument at a space, would
+/// read `argument` whole.
+pub(crate) fn check_argument<R: Request>(request: R, argument: &str) -> Result<R> {
+  if argument.is_empty() || argument.contains(char::is_whitespace) {
+    Err(Error::InvalidRequest {
+      request: request.encode(),
+      reason: "the argument must not be empty or hold whitespace",
+    })
+  } else {
+    Ok(request)
   }
 }

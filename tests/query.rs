@@ -22,6 +22,7 @@ fn workspaces_carry_an_address_and_an_optional_id() {
   assert_eq!(workspaces.len(), 3);
 
   let numbered = &workspaces[0];
+
   assert_eq!(numbered.address, "1");
   assert_eq!(numbered.id, Some(1));
   assert_eq!(numbered.name, "1");
@@ -33,6 +34,7 @@ fn workspaces_carry_an_address_and_an_optional_id() {
   assert!(!numbered.is_special());
 
   let special = &workspaces[2];
+
   assert_eq!(special.address, "special:chat");
   assert_eq!(special.id, None);
   assert!(special.is_special());
@@ -57,6 +59,7 @@ fn workspaces_before_057_use_the_id_as_address() {
       ("-1337", Some(-1337), "code, misc"),
     ]
   );
+
   assert!(workspaces[1].is_special());
 }
 
@@ -76,6 +79,7 @@ fn monitors_show_a_workspace_and_maybe_a_special_one() {
     .unwrap();
 
   assert_eq!(monitors[0].id, 1);
+
   assert_eq!(monitors[0].name, "DP-3");
   assert!(monitors[0].focused);
   assert_eq!(monitors[0].active_workspace.address, "1");
@@ -86,9 +90,11 @@ fn monitors_show_a_workspace_and_maybe_a_special_one() {
     .unwrap();
 
   assert_eq!(legacy[0].active_workspace.address, "-1337");
+
   assert_eq!(legacy[0].special_workspace, None);
 
   let special = legacy[1].special_workspace.as_ref().unwrap();
+
   assert_eq!(special.address, "-98");
   assert_eq!(special.name, "special:magic");
 }
@@ -100,6 +106,7 @@ fn clients_name_the_workspace_holding_them() {
     .unwrap();
 
   let chat = &clients[0];
+
   assert_eq!(chat.address, "0x5581c0a10040");
   assert_eq!(chat.class, "org.example.chat");
   assert_eq!(chat.title, "Chat");
@@ -111,6 +118,7 @@ fn clients_name_the_workspace_holding_them() {
   let legacy = query::Clients
     .decode(include_str!("fixtures/legacy/clients.json"))
     .unwrap();
+
   assert_eq!(legacy[0].workspace.address, "-98");
 }
 
@@ -121,6 +129,7 @@ fn devices_name_the_main_keyboard_and_its_layout() {
     .unwrap();
 
   let main = devices.keyboards.iter().find(|k| k.main).unwrap();
+
   assert_eq!(main.name, "example-keyboard");
   assert_eq!(main.active_keymap, "English (US)");
 }
@@ -179,6 +188,27 @@ fn an_open_special_workspace_is_identified_by_address() {
         .unwrap();
 
   let special = monitors[0].special_workspace.as_ref().unwrap();
+
   assert_eq!(special.address, "special:chat");
   assert_eq!(special.id, None);
+}
+
+#[test]
+fn plugins_carry_what_they_say_about_themselves() {
+  assert_eq!(query::Plugins.encode(), "j/plugin list");
+
+  let plugins = query::Plugins
+    .decode(include_str!("fixtures/composed/plugin list.json"))
+    .unwrap();
+
+  assert_eq!(plugins.len(), 2);
+
+  assert_eq!(plugins[0].name, "example-bars");
+  assert_eq!(plugins[0].author, "Example Author");
+  assert_eq!(plugins[0].handle, "5581c0b20040");
+  assert_eq!(plugins[0].version, "1.2");
+  assert_eq!(plugins[0].description, "Adds \"title bars\" to windows");
+  assert_eq!(plugins[1].name, "example-expo");
+
+  assert_eq!(query::Plugins.decode("[]").unwrap(), []);
 }

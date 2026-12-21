@@ -1,0 +1,35 @@
+{
+"DP-3": {
+    "levels": {
+
+        "0": [
+                {
+                    "address": "0x5581c0c30010",
+                    "x": 0,
+                    "y": 0,
+                    "w": 2880,
+                    "h": 1620,
+                    "alpha": 1,
+                    "namespace": "example-wallpaper",
+                    "pid": 4010
+                }
+        ],
+        "1": [
+],
+        "2": [
+                {
+                    "address": "0x5581c0c30020",
+                    "x": 0,
+                    "y": 0,
+                    "w": 2880,
+                    "h": 38,
+                    "alpha": 1,
+                    "namespace": "example-bar",
+                    "pid": 4011
+                }
+        ],
+        "3": [
+]
+    }
+}
+}

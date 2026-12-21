@@ -1,0 +1,63 @@
+Hyprland 0.57.0 built from branch unknown at commit 0123456789abcdef0123456789abcdef01234567 clean (unknown).
+Date: 2026-10-31
+Tag: v0.57.0, commits: 0
+
+Libraries:
+Hyprgraphics: built against 0.5.1, system has unknown
+Hyprutils: built against 0.14.3, system has unknown
+Hyprcursor: built against 0.1.13, system has unknown
+Hyprlang: built against 0.6.8, system has unknown
+Aquamarine: built against 0.15.1, system has unknown
+
+Version ABI string: 0123456789abcdef0123456789abcdef01234567_aq_0.15_hu_0.14_hg_0.5_hc_0.1_hlg_0.6
+flags set:
+debug
+
+
+System Information:
+System name: Linux
+Node name: example-host
+Release: 6.0.0
+Version: #1 SMP PREEMPT_DYNAMIC
+
+Libraries:
+Hyprgraphics: built against 0.5.1, system has unknown
+Hyprutils: built against 0.14.3, system has unknown
+Hyprcursor: built against 0.1.13, system has unknown
+Hyprlang: built against 0.6.8, system has unknown
+Aquamarine: built against 0.15.1, system has unknown
+
+
+
+GPU information: 
+00:02.0 VGA compatible controller [0300]: Example Corp Graphics [0000:0000] (prog-if 00 [VGA controller])
+
+
+os-release: NAME="Example Linux"
+ID=example
+
+
+plugins:
+
+Explicit sync: supported
+GL ver: 3.2
+FP16: supported
+Backend: drm
+
+Monitor info:
+	Panel DP-3: 3840x2160, DP-3 Example Corp Display 27 0x00000001 -> backend drm
+		explicit ✔️
+		edid:
+			hdr ✔️
+			chroma ✔️
+			bt2020 ✔️
+		vrr capable ✔️
+		non-desktop ❌
+		
+
+State:
+
+configProvider: lua
+backend: drm
+
+

@@ -1,0 +1,121 @@
+[
+
+    {
+        "name": "general:border_size",
+        "description": "size of the border around windows",
+        "default": 1,
+        "current": 0,
+        "min": 0,
+        "max": 20,
+        "map": null
+    },
+
+    {
+        "name": "general:gaps_in",
+        "description": "gaps between windows",
+        "default": "5 5 5 5",
+        "current": "6 6 6 6",
+        "min": null,
+        "max": null
+    },
+
+    {
+        "name": "general:col.active_border",
+        "description": "border color for the active window",
+        "default": "ffffffff 0deg",
+        "current": "ffffffff 0deg"
+    },
+
+    {
+        "name": "general:layout",
+        "description": "which layout to use. [dwindle/master/scrolling/monocle/lua:<name>]",
+        "default": "dwindle",
+        "current": "dwindle"
+    },
+
+    {
+        "name": "general:resize_corner",
+        "description": "force floating windows to use a specific corner when being resized (1-4 going clockwise from top left, 0 to disable)",
+        "default": 0,
+        "current": 0,
+        "min": 0,
+        "max": 4,
+        "map": [{ "bottom_left": 4 },{ "bottom_right": 3 },{ "top_right": 2 },{ "top_left": 1 },{ "disable": 0 }]
+    },
+
+    {
+        "name": "general:locale",
+        "description": "overrides the system locale",
+        "default": "",
+        "current": ""
+    },
+
+    {
+        "name": "decoration:rounding_power",
+        "description": "rounding power of corners (2 is a circle)",
+        "default": 2,
+        "current": 2,
+        "min": 1,
+        "max": 10
+    },
+
+    {
+        "name": "decoration:active_opacity",
+        "description": "opacity of active windows.",
+        "default": 1,
+        "current": 1,
+        "min": 0,
+        "max": 1
+    },
+
+    {
+        "name": "decoration:shadow:offset",
+        "description": "shadow's rendering offset.",
+        "default": [0, 0],
+        "current": [0, 8]
+    },
+
+    {
+        "name": "animations:enabled",
+        "description": "enable animations",
+        "default": true,
+        "current": true
+    },
+
+    {
+        "name": "input:kb_variant",
+        "description": "Appropriate XKB keymap parameter",
+        "default": "[[EMPTY]]",
+        "current": ""
+    },
+
+    {
+        "name": "input:kb_file",
+        "description": "Appropriate XKB keymap file",
+        "default": "[[EMPTY]]",
+        "current": "[[EMPTY]]"
+    },
+
+    {
+        "name": "input:sensitivity",
+        "description": "Sets the mouse input sensitivity. Value is clamped to the range -1.0 to 1.0.",
+        "default": 0,
+        "current": 0,
+        "min": -1,
+        "max": 1
+    },
+
+    {
+        "name": "group:groupbar:font_weight_active",
+        "description": "weight of the font used to display active groupbar titles",
+        "default": "400",
+        "current": "400"
+    },
+
+    {
+        "name": "group:groupbar:text_color_inactive",
+        "description": "color for inactive windows' titles in the groupbar",
+        "default": "-1",
+        "current": "-1"
+    }
+]

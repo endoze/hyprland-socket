@@ -1,0 +1,15 @@
+[
+{
+    "name": "example-bars",
+    "author": "Example Author",
+    "handle": "5581c0b20040",
+    "version": "1.2",
+    "description": "Adds \"title bars\" to windows"
+},
+{
+    "name": "example-expo",
+    "author": "Example Author",
+    "handle": "5581c0b20080",
+    "version": "0.1",
+    "description": "Shows every workspace"
+}]

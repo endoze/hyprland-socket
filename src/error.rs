@@ -31,6 +31,14 @@ pub enum Error {
     /// Why the reply could not be read.
     source: Box<dyn StdError + Send + Sync>,
   },
+  /// A request that Hyprland would misread, so it was not sent.
+  #[error("cannot send `{request}`: {reason}")]
+  InvalidRequest {
+    /// The request that was refused.
+    request: String,
+    /// What is wrong with it.
+    reason: &'static str,
+  },
   /// Hyprland refused a command.
   #[error("Hyprland rejected `{command}`: {reply}")]
   Rejected {

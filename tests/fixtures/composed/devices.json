@@ -1,0 +1,61 @@
+{
+"mice": [
+    {
+        "address": "0x5581c0b20010",
+        "name": "example-mouse",
+        "defaultSpeed": -0.25000,
+        "scrollFactor": 1.50
+    }
+],
+"keyboards": [
+    {
+        "address": "0x5581c0b20040",
+        "name": "example-keyboard",
+        "rules": "evdev",
+        "model": "pc105",
+        "layout": "us,de",
+        "variant": ",nodeadkeys",
+        "options": "grp:alt_shift_toggle",
+        "active_layout_index": 1,
+        "active_keymap": "German (no dead keys)",
+        "capsLock": true,
+        "numLock": true,
+        "main": true
+    }
+],
+"tablets": [
+    {
+        "address": "0x5581c0b20050",
+        "type": "tabletPad",
+        "belongsTo": {
+            "address": "0x5581c0b20070",
+            "name": "example-tablet"
+        }
+    },    {
+        "address": "0x5581c0b20060",
+        "type": "tabletPad",
+        "belongsTo": {
+            "address": "0x0",
+            "name": ""
+        }
+    },    {
+        "address": "0x5581c0b20070",
+        "name": "example-tablet"
+    },    {
+        "address": "0x5581c0b20080",
+        "type": "tabletTool"
+    }
+],
+"touch": [
+    {
+        "address": "0x5581c0b20090",
+        "name": "example-touchscreen"
+    }
+],
+"switches": [
+    {
+        "address": "0x5581c0b200a0",
+        "name": "example-lid-switch"
+    }
+]
+}

@@ -3,15 +3,19 @@
 
 mod support;
 
+use hyprland_socket::command::{NotifyIcon, OutputBackend, XkbLayout};
+use hyprland_socket::dispatch::Dispatch;
 use hyprland_socket::{
-  Error, Event, EventWorkspace, Instance, InstanceRoots, Raw, Socket, command, query,
+  Color, Error, Event, EventWorkspace, Instance, InstanceRoots, PropertyValue, Raw, Socket,
+  WindowSelector, command, dispatch, query,
 };
+use std::io::{Read, Write};
 use std::os::unix::fs::MetadataExt;
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
-use support::{FakeHyprland, SIGNATURE};
+use support::{FakeHyprland, HeldConnection, SIGNATURE};
 
 /// Runs each named body against both the fake and the real Hyprland. Bodies
 /// must only read, and only assert what holds on any instance.
@@ -22,6 +26,7 @@ macro_rules! on_fake_and_live {
             $(#[test]
             fn $body() {
                 let hyprland = crate::support::FakeHyprland::start();
+
                 super::$body(&hyprland_socket::Socket::new(hyprland.dir()));
             })*
         }
@@ -44,9 +49,18 @@ on_fake_and_live!(
   windows_are_on_listed_workspaces,
   at_most_one_keyboard_is_the_main_one,
   status_names_a_config_provider,
+  all_monitors_include_the_enabled_ones,
+  the_active_window_is_listed,
+  layers_are_on_enabled_monitors,
+  every_other_query_is_answered,
+  options_match_their_descriptions,
+  the_active_window_can_be_inspected,
   send_takes_any_request,
   raw_requests_get_the_reply_text,
+  a_batch_of_queries_is_answered_in_order,
   the_event_stream_opens,
+  the_recent_log_is_readable,
+  the_log_can_be_followed,
 );
 
 fn the_active_workspace_is_listed(socket: &Socket) {
@@ -82,7 +96,77 @@ fn at_most_one_keyboard_is_the_main_one(socket: &Socket) {
 }
 
 fn status_names_a_config_provider(socket: &Socket) {
-  assert!(!socket.status().unwrap().config_provider.is_empty());
+  assert!(!socket.status().unwrap().config_provider.as_str().is_empty());
+}
+
+fn all_monitors_include_the_enabled_ones(socket: &Socket) {
+  let all = socket.all_monitors().unwrap();
+
+  for monitor in socket.monitors().unwrap() {
+    assert!(all.iter().any(|m| m.id == monitor.id));
+  }
+}
+
+fn the_active_window_is_listed(socket: &Socket) {
+  let clients = socket.clients().unwrap();
+
+  if let Some(active) = socket.active_window().unwrap() {
+    assert!(clients.iter().any(|c| c.address == active.address));
+  }
+}
+
+fn layers_are_on_enabled_monitors(socket: &Socket) {
+  let monitors = socket.monitors().unwrap();
+
+  for name in socket.layers().unwrap().keys() {
+    assert!(monitors.iter().any(|m| m.name == *name));
+  }
+}
+
+fn every_other_query_is_answered(socket: &Socket) {
+  assert!(!socket.version().unwrap().commit.is_empty());
+  assert!(!socket.animations().unwrap().animations.is_empty());
+  assert!(!socket.splash().unwrap().is_empty());
+  assert!(socket.system_info().unwrap().contains("Hyprland"));
+  socket.workspace_rules().unwrap();
+  socket.binds().unwrap();
+  socket.global_shortcuts().unwrap();
+  socket.cursor_position().unwrap();
+  socket.config_errors().unwrap();
+  socket.deprecated_config().unwrap();
+  socket.locked().unwrap();
+  socket.submap().unwrap();
+}
+
+fn options_match_their_descriptions(socket: &Socket) {
+  let options = socket.descriptions().unwrap();
+  let border = options
+    .iter()
+    .find(|option| option.name == "general:border_size")
+    .unwrap();
+
+  let option = socket.config_option("general.border_size").unwrap();
+
+  assert_eq!(option.value, border.current);
+}
+
+fn the_active_window_can_be_inspected(socket: &Socket) {
+  if socket.active_window().unwrap().is_none() {
+    return;
+  }
+
+  assert!(
+    socket
+      .decorations(WindowSelector::Active)
+      .unwrap()
+      .is_some()
+  );
+  assert!(matches!(
+    socket
+      .window_property(WindowSelector::Active, "max_size")
+      .unwrap(),
+    PropertyValue::Size(_)
+  ));
 }
 
 fn send_takes_any_request(socket: &Socket) {
@@ -105,8 +189,85 @@ fn raw_requests_get_the_reply_text(socket: &Socket) {
   );
 }
 
+fn a_batch_of_queries_is_answered_in_order(socket: &Socket) {
+  let (status, unknown, devices, active) = socket
+    .batch((
+      query::Status,
+      Raw::new("no-such-request"),
+      query::Devices,
+      query::ActiveWorkspace,
+    ))
+    .unwrap();
+
+  assert_eq!(status.unwrap(), socket.status().unwrap());
+
+  assert_eq!(unknown.unwrap(), "unknown request");
+  assert!(!devices.unwrap().keyboards.is_empty());
+  assert!(!active.unwrap().address.is_empty());
+}
+
 fn the_event_stream_opens(socket: &Socket) {
   socket.events().unwrap();
+}
+
+fn the_recent_log_is_readable(socket: &Socket) {
+  assert!(socket.recent_log().unwrap() != "unknown request");
+}
+
+fn the_log_can_be_followed(socket: &Socket) {
+  socket.follow_log().unwrap();
+}
+
+#[test]
+fn the_recent_log_is_returned_as_text() {
+  let hyprland = FakeHyprland::start();
+
+  assert_eq!(
+    Socket::new(hyprland.dir()).recent_log().unwrap(),
+    "DEBUG ]: [example] Example Corp display connected\n\
+     WARN ]: [example] a message\n\
+     over two lines\n\
+     DEBUG ]: [example] title \u{fffd}\u{fffd} changed"
+  );
+}
+
+#[test]
+fn following_the_log_yields_new_lines_until_hyprland_closes_the_socket() {
+  let hyprland = FakeHyprland::start();
+  let lines: Vec<_> = Socket::new(hyprland.dir())
+    .follow_log()
+    .unwrap()
+    .map(Result::unwrap)
+    .collect();
+
+  assert_eq!(
+    lines,
+    [
+      "[example] workspace 2 focused",
+      "[example] title \u{fffd}\u{fffd} changed",
+      "[example] Example Corp display removed",
+    ]
+  );
+}
+
+#[test]
+fn new_log_lines_arrive_while_the_connection_is_open_and_dropping_closes_it() {
+  let hyprland = HeldConnection::listen();
+  let mut lines = Socket::new(hyprland.dir()).follow_log().unwrap();
+  let (request, mut connection) = hyprland.accept();
+
+  assert_eq!(request, "f/rollinglog");
+
+  connection
+    .write_all(b"old[LOG] Following log to socket: 57 started\n[example] one\n")
+    .unwrap();
+  assert_eq!(lines.next().unwrap().unwrap(), "[example] one");
+
+  connection.write_all(b"[example] two\n").unwrap();
+  assert_eq!(lines.next().unwrap().unwrap(), "[example] two");
+
+  drop(lines);
+  assert_eq!(connection.read(&mut [0; 1]).unwrap(), 0);
 }
 
 #[test]
@@ -130,7 +291,7 @@ fn commands_succeed_or_return_hyprlands_refusal() {
     .switch_xkb_layout("example-keyboard", "next")
     .unwrap();
   socket
-    .send(&command::SwitchXkbLayout::new("example-keyboard", "next"))
+    .send(&command::SwitchXkbLayout::new("example-keyboard", "next").unwrap())
     .unwrap();
   socket
     .dispatch(r#"hl.dsp.focus({ workspace = "2" })"#)
@@ -207,6 +368,7 @@ fn sockets_left_by_a_crash_are_no_instance() {
   for err in [
     socket.workspaces().unwrap_err(),
     socket.events().unwrap_err(),
+    socket.follow_log().unwrap_err(),
   ] {
     match err {
       Error::NoInstance { signature } => assert_eq!(signature.as_deref(), Some(SIGNATURE)),
@@ -226,12 +388,14 @@ fn running_instances_are_listed_with_their_details() {
   assert_eq!(instances[0].wayland_socket, "wayland-9");
 
   let socket = Socket::from_instance(&instances[0]);
+
   assert_eq!(socket.active_workspace().unwrap().address, "1");
 }
 
 /// Writes what an instance leaves in `root`, without listening on its sockets.
 fn leave_instance(root: &Path, signature: &str, lock: &str) {
   let dir = root.join(signature);
+
   std::fs::create_dir_all(&dir).unwrap();
   std::fs::write(dir.join(".socket.sock"), "").unwrap();
   std::fs::write(dir.join("hyprland.lock"), lock).unwrap();
@@ -241,6 +405,7 @@ fn leave_instance(root: &Path, signature: &str, lock: &str) {
 fn listing_is_oldest_first_and_skips_dead_and_unreadable_instances() {
   let root = tempfile::tempdir().unwrap();
   let running = format!("{}\nwayland-1\n", std::process::id());
+
   leave_instance(root.path(), "aaaa_1700000200_1", &running);
   leave_instance(root.path(), "bbbb_1700000100_1", &running);
   leave_instance(root.path(), "dead_1700000300_1", "4194305\nwayland-1\n");
@@ -259,6 +424,7 @@ fn listing_is_oldest_first_and_skips_dead_and_unreadable_instances() {
 #[test]
 fn listing_reads_lock_files_kept_beside_the_instance_directory() {
   let root = tempfile::tempdir().unwrap();
+
   std::fs::create_dir(root.path().join(SIGNATURE)).unwrap();
   std::fs::write(
     root.path().join(format!("{SIGNATURE}.lock")),
@@ -353,6 +519,7 @@ fn run_in_child(name: &str, env: &[(&str, &Path)]) {
     .unwrap();
 
   let stdout = String::from_utf8_lossy(&output.stdout);
+
   assert!(output.status.success(), "{stdout}");
   assert!(stdout.contains("1 passed"), "{stdout}");
 }
@@ -376,11 +543,13 @@ fn the_environment_names_the_instance_and_the_runtime_directory() {
       Socket::from_env().unwrap()
     );
     assert_eq!(Instance::list().unwrap()[0].signature, SIGNATURE);
+
     return;
   }
 
   let hyprland = FakeHyprland::start();
   let runtime_dir = tempfile::tempdir().unwrap();
+
   std::os::unix::fs::symlink(hyprland.root(), runtime_dir.path().join("hypr")).unwrap();
 
   run_in_child(
@@ -403,6 +572,7 @@ fn an_unset_signature_is_no_instance_and_tmp_is_the_last_resort() {
       InstanceRoots::from_env().paths(),
       [Path::new("/run/user/9/hypr"), Path::new("/tmp/hypr")]
     );
+
     return;
   }
 
@@ -410,4 +580,153 @@ fn an_unset_signature_is_no_instance_and_tmp_is_the_last_resort() {
     "an_unset_signature_is_no_instance_and_tmp_is_the_last_resort",
     &[("XDG_RUNTIME_DIR", Path::new("/run/user/9"))],
   );
+}
+
+#[test]
+fn dispatching_takes_a_typed_dispatcher_or_text_as_written() {
+  let hyprland = FakeHyprland::with_replies([
+    (
+      r#"dispatch hl.dsp.window.close({ window = "address:0x5581c0a10040" })"#,
+      b"ok",
+    ),
+    (r#"dispatch hl.dsp.submap("say \"hi\"")"#, b"ok"),
+    (r#"dispatch say "hi""#, b"ok"),
+  ]);
+  let socket = Socket::new(hyprland.dir());
+
+  let close = dispatch::window::Close::new().window(WindowSelector::address("0x5581c0a10040"));
+
+  socket.dispatch(close.clone()).unwrap();
+  socket.send(&dispatch::Dispatch::from(close)).unwrap();
+  socket
+    .dispatch(dispatch::Submap::new(r#"say "hi""#))
+    .unwrap();
+
+  let text = r#"say "hi""#.to_owned();
+
+  socket.dispatch(&text).unwrap();
+  socket.dispatch(text.as_str()).unwrap();
+  socket.dispatch(text).unwrap();
+}
+
+#[test]
+fn dispatching_without_a_lua_config_returns_hyprlands_refusal() {
+  let message = "current config provider doesn't support dispatch";
+  let hyprland = FakeHyprland::with_replies([("dispatch hl.dsp.no_op()", message.as_bytes())]);
+
+  match Socket::new(hyprland.dir()).dispatch(dispatch::NoOp::new()) {
+    Err(Error::Rejected { command, reply }) => {
+      assert_eq!(command, "dispatch hl.dsp.no_op()");
+      assert_eq!(reply, message);
+    }
+    other => panic!("expected a rejection, got {other:?}"),
+  }
+}
+
+#[test]
+fn a_batch_returns_each_reply_in_order() {
+  let hyprland = FakeHyprland::with_replies([
+    ("switchxkblayout missing next", b"device not found"),
+    ("dispatch workspace 2", b"ok"),
+  ]);
+
+  let (switched, workspaces, dispatched) = Socket::new(hyprland.dir())
+    .batch((
+      command::SwitchXkbLayout::new("missing", XkbLayout::Next).unwrap(),
+      query::Workspaces,
+      Dispatch::raw("workspace 2"),
+    ))
+    .unwrap();
+
+  assert!(matches!(switched, Err(Error::Rejected { .. })));
+
+  assert_eq!(workspaces.unwrap().len(), 3);
+  dispatched.unwrap();
+}
+
+#[test]
+fn a_batch_that_cannot_be_split_is_not_sent() {
+  let empty = tempfile::tempdir().unwrap();
+
+  assert!(matches!(
+    Socket::new(empty.path()).batch((query::Status, Raw::new("f/rollinglog"))),
+    Err(Error::InvalidRequest { .. })
+  ));
+}
+
+#[test]
+fn a_layout_switch_hyprland_would_misread_is_not_sent() {
+  let empty = tempfile::tempdir().unwrap();
+  let socket = Socket::new(empty.path());
+
+  for (device, layout) in [("example keyboard", "next"), ("main", "")] {
+    assert!(matches!(
+      socket.switch_xkb_layout(device, layout),
+      Err(Error::InvalidRequest { .. })
+    ));
+  }
+}
+
+#[test]
+fn every_command_method_sends_its_command() {
+  let hyprland = FakeHyprland::with_replies([
+    ("reload", b"ok"),
+    ("reload full-reset", b"ok"),
+    ("reloadshaders", b"ok"),
+    ("/reloadshaders /tmp/shaders", b"ok"),
+    ("notify 1 1000 0 fontsize:13 hi", b"ok"),
+    ("dismissnotify", b"ok"),
+    ("dismissnotify 1", b"ok"),
+    ("/seterror rgba(ff0000ff) broken", b"ok"),
+    ("seterror disable", b"ok"),
+    ("switchxkblayout main 1", b"ok"),
+    ("/setcursor Example 24", b"ok"),
+    ("output create headless", b"ok"),
+    ("output create headless virtual-1", b"ok"),
+    ("output remove virtual-1", b"output not found"),
+    ("plugin load /opt/example.so", b"ok"),
+    ("plugin unload /opt/example.so", b"plugin not loaded"),
+    (
+      "j/plugin list",
+      include_bytes!("fixtures/composed/plugin list.json"),
+    ),
+    ("kill", b"ok"),
+    ("eval local a = 1", b"ok"),
+    ("/repl 1 + 1", b"2"),
+  ]);
+  let socket = Socket::new(hyprland.dir());
+
+  socket.reload().unwrap();
+  socket.reload_full_reset().unwrap();
+  socket.reload_shaders().unwrap();
+  socket.reload_shaders_from("/tmp/shaders").unwrap();
+  socket
+    .notify(NotifyIcon::Info, Duration::from_secs(1), "hi")
+    .unwrap();
+  socket.dismiss_notifications().unwrap();
+  socket.dismiss_oldest_notifications(1).unwrap();
+  socket.set_error(Color::rgb(255, 0, 0), "broken").unwrap();
+  socket.clear_error().unwrap();
+  socket
+    .switch_xkb_layout("main", XkbLayout::Index(1))
+    .unwrap();
+  socket.set_cursor("Example", 24).unwrap();
+  socket.create_output(OutputBackend::Headless, None).unwrap();
+  socket
+    .create_output(OutputBackend::Headless, Some("virtual-1"))
+    .unwrap();
+  socket.load_plugin("/opt/example.so").unwrap();
+  socket.start_kill_mode().unwrap();
+  socket.eval("local a = 1").unwrap();
+  assert_eq!(socket.repl("1 + 1").unwrap(), "2");
+  assert_eq!(socket.plugins().unwrap().len(), 2);
+
+  assert!(matches!(
+    socket.remove_output("virtual-1"),
+    Err(Error::Rejected { reply, .. }) if reply == "output not found"
+  ));
+  assert!(matches!(
+    socket.unload_plugin("/opt/example.so"),
+    Err(Error::Rejected { reply, .. }) if reply == "plugin not loaded"
+  ));
 }

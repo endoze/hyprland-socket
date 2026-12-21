@@ -4,14 +4,17 @@
 //! [`Socket`]'s convenience methods sit in one file per kind of request, on
 //! top of [`Socket::send`].
 
+mod batch;
 mod commands;
 mod deadline;
 mod dispatch;
 mod events;
 mod lines;
+mod log;
 mod queries;
 
 pub use events::Events;
+pub use log::LogLines;
 
 use crate::instance::{self, COMMAND_SOCKET, EVENT_SOCKET, Instance, InstanceRoots};
 use crate::{Raw, Request, Result};
@@ -63,7 +66,7 @@ impl Socket {
   /// to the end of the reply, with an [`Error::Io`](crate::Error::Io) of kind
   /// [`TimedOut`](std::io::ErrorKind::TimedOut). Hyprland may still carry out a
   /// request that it received. Without this a request waits for as long as
-  /// Hyprland takes. Followed events are not limited.
+  /// Hyprland takes. Followed events and log lines are not limited.
   ///
   /// ```no_run
   /// use hyprland_socket::Socket;

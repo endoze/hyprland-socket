@@ -1,0 +1,11 @@
+[
+{
+    "name": "org.example.chat:toggle-mute",
+    "description": "Toggle mute"
+},
+{
+    "name": "org.example.player:SUPER + P",
+    "description": "Play, or pause",
+    "app_id": "org.example.player",
+    "trigger": "SUPER + P"
+}]

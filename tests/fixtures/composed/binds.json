@@ -1,0 +1,21 @@
+[
+{
+    "locked": false,
+    "mouse": false,
+    "release": true,
+    "repeat": false,
+    "longPress": true,
+    "non_consuming": true,
+    "auto_consuming": true,
+    "has_description": true,
+    "modmask": 65,
+    "submap": "resize, fine",
+    "submap_universal": "true",
+    "key": "",
+    "keycode": 0,
+    "catch_all": true,
+    "description": "Leave \"resize\"",
+    "allow_input_capture": true,
+    "dispatcher": "HL.Dispatcher(submap)",
+    "arg": "12"
+}]

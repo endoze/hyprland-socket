@@ -1,0 +1,22 @@
+moveworkspace>>code, misc,HDMI-A-1
+moveworkspacev2>>code, misc,code, misc,HDMI-A-1
+focusedmon>>HDMI-A-1,?
+focusedmonv2>>HDMI-A-1,
+monitoraddedv2>>1,HDMI-A-1,Example Corp Example Display 27 EX0001
+monitorremovedv2>>1,HDMI-A-1,Example Corp Example Display 27 EX0001
+urgent>>5581c0a10040
+bell>>5581c0a10040
+bell>>
+kill>>5581c0a10040
+lockgroups>>1
+activelayout>>example-keyboard,English (US, intl., with dead keys)
+submap>>resize
+submap>>
+screencast>>1,monitor
+screencastv2>>1,monitor,DP-1
+screencast>>0,window
+screencastv2>>0,window,Example page, with a comma
+screencastv2>>1,region,DP-1
+screencastv2>>1,workspace,code, misc
+configreloaded>>
+custom>>example>>data, with a comma

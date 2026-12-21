@@ -1,0 +1,7 @@
+DEBUG ]: [example] Example Corp display connected
+WARN ]: [example] a message
+over two lines
+DEBUG ]: [example] title ÿþ changed[LOG] Following log to socket: 57 started
+[example] workspace 2 focused
+[example] title ÿþ changed
+[example] Example Corp display removed

@@ -1,0 +1,10 @@
+[{
+"decorationName": "Drop Shadow",
+"priority": 10
+},{
+"decorationName": "Border",
+"priority": 10000
+},{
+"decorationName": "Inner Glow",
+"priority": 10
+}]
