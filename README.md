@@ -1,5 +1,10 @@
 # hyprland-socket
 
+![Build Status](https://github.com/endoze/hyprland-socket/actions/workflows/ci.yml/badge.svg?branch=master)
+[![Coverage Status](https://coveralls.io/repos/github/endoze/hyprland-socket/badge.svg?branch=master)](https://coveralls.io/github/endoze/hyprland-socket?branch=master)
+[![Crate](https://img.shields.io/crates/v/hyprland-socket.svg)](https://crates.io/crates/hyprland-socket)
+[![Docs](https://docs.rs/hyprland-socket/badge.svg)](https://docs.rs/hyprland-socket)
+
 A Rust client for the IPC sockets of the [Hyprland](https://hypr.land) Wayland
 compositor. It asks Hyprland questions, runs commands and dispatchers, and
 follows events and the log. Everything in Hyprland 0.57's IPC has a type.
@@ -7,13 +12,10 @@ follows events and the log. Everything in Hyprland 0.57's IPC has a type.
 There are two clients with the same methods: a blocking one, and an async one
 for [tokio](https://tokio.rs).
 
-## Install
+## Installation
 
-The crate is not on crates.io. Depend on a local copy by path:
-
-```toml
-[dependencies]
-hyprland-socket = { path = "../hyprland-socket" }
+```sh
+cargo add hyprland-socket
 ```
 
 The blocking client is on by default. The tokio client is the `tokio` feature,
@@ -23,7 +25,7 @@ read events, comes from `futures-util`:
 ```toml
 [dependencies]
 futures-util = "0.3"
-hyprland-socket = { path = "../hyprland-socket", default-features = false, features = ["tokio"] }
+hyprland-socket = { version = "0.1", default-features = false, features = ["tokio"] }
 tokio = { version = "1", features = ["macros", "rt", "time"] }
 ```
 

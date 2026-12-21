@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+early_access: false
+enable_free_tier: true
+
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  poem: false
+  in_progress_fortune: false
+  suggested_labels: false
+  suggested_reviewers: false
+  path_filters:
+    - "!Cargo.lock"
+    - "!target/**"
+    - "!coverage/**"
+    - "!CHANGELOG.md"
+  path_instructions:
+    - path: "src/**/*.rs"
+      instructions: |
+        Public items need rustdoc covering the contract: purpose, invariants,
+        errors, panics, and an example where it helps. Inline `//` comments are
+        only warranted for a why the code cannot state (a workaround and its
+        reason, a drop-order dependency, a deliberate fail-closed choice).
+        Flag inline comments that restate what the code does or describe a
+        dependency's internals.
+
+        This library is a client for Hyprland's IPC sockets, with a blocking
+        client (`blocking` feature, default) and a tokio one (`tokio`). The core
+        does no I/O: a `Request` encodes text and decodes the reply, and both
+        clients only move bytes (ADR 0001). Methods come from one macro in
+        `src/methods`, so the two clients must not drift apart. Typed
+        dispatchers render Lua, and every string must go through the escaping in
+        `src/dispatch/lua.rs`. A line the crate can't read becomes
+        `Event::Unknown`, never an error or a panic. Reply structs and enums are
+        `#[non_exhaustive]`; a new field on an `Event` variant is breaking.
+        Every feature combination must build, including no features.
+        rustfmt uses `tab_spaces = 2`.
+
+        Do not comment on style that `cargo fmt` or
+        `cargo clippy --all-targets --all-features -- -D warnings` already
+        enforces.
+    - path: "tests/**/*.rs"
+      instructions: |
+        Check that tests assert behavior rather than restating the
+        implementation, and that new public API or bugfixes come with
+        coverage.
+    - path: ".github/workflows/**"
+      instructions: |
+        Every third-party action must be pinned to a full commit SHA with the
+        version in a trailing comment (`uses: owner/action@<sha> # vX.Y.Z`).
+        release.yml is hand-maintained: dist can't generate a release workflow for
+        a library crate, so don't suggest regenerating it. dist alone creates GitHub Releases (release-plz.toml keeps `git_release_enable = false`).
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    # Stacked PRs target the branch below them, not just master.
+    base_branches:
+      - ".*"
+  tools:
+    clippy:
+      enabled: true
+    actionlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    markdownlint:
+      enabled: true
+
+chat:
+  art: false
+  auto_reply: true
+  allow_non_org_members: false
+
+knowledge_base:
+  learnings:
+    scope: local
+  issues:
+    scope: local

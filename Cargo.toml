@@ -2,10 +2,29 @@
 name = "hyprland-socket"
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
 description = "Client for Hyprland's command and event sockets"
-categories = ["api-bindings"]
-keywords = ["hyprland", "ipc", "wayland"]
+authors = ["Endoze <endoze@endozemedia.com>"]
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/endoze/hyprland-socket"
+documentation = "https://docs.rs/hyprland-socket"
+rust-version = "1.88.0"
+keywords = ["hyprland", "ipc", "wayland", "async", "tokio"]
+categories = ["api-bindings", "asynchronous", "os::linux-apis"]
+# Repo tooling and design notes aren't part of the crate; keeping them out means
+# changes to them alone don't count as package changes and trigger a release.
+exclude = [
+  ".github/",
+  ".coderabbit.yaml",
+  ".gitignore",
+  "GLOSSARY.md",
+  "deny.toml",
+  "dist-workspace.toml",
+  "docs/",
+  "release-plz.toml",
+  "rustfmt.toml",
+  "tarpaulin.toml",
+]
 
 [features]
 default = ["blocking"]
@@ -61,3 +80,8 @@ required-features = ["blocking"]
 [[example]]
 name = "watch_tokio"
 required-features = ["tokio"]
+
+# The profile that 'cargo dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
