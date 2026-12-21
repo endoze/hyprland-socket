@@ -172,24 +172,30 @@ fn send_split(stream: &mut UnixStream, bytes: &[u8]) {
   }
 }
 
-/// A command socket whose connection the test holds, for replies that stay
-/// open.
+/// An instance whose connections the test holds, for replies and events that
+/// stay open.
 pub struct HeldConnection {
   dir: TempDir,
-  listener: UnixListener,
+  commands: UnixListener,
+  events: UnixListener,
 }
 
 impl HeldConnection {
   /// Starts listening. A client can connect and send before
-  /// [`Self::accept`] is called.
+  /// [`Self::accept`] or [`Self::accept_subscriber`] is called.
   pub fn listen() -> Self {
     let dir = tempfile::tempdir().unwrap();
-    let listener = UnixListener::bind(dir.path().join(".socket.sock")).unwrap();
+    let commands = UnixListener::bind(dir.path().join(".socket.sock")).unwrap();
+    let events = UnixListener::bind(dir.path().join(".socket2.sock")).unwrap();
 
-    Self { dir, listener }
+    Self {
+      dir,
+      commands,
+      events,
+    }
   }
 
-  /// The directory holding the socket.
+  /// The directory holding the sockets.
   pub fn dir(&self) -> &Path {
     self.dir.path()
   }
@@ -197,12 +203,25 @@ impl HeldConnection {
   /// Returns the next client's request and its connection, whose reads fail
   /// after five seconds instead of hanging the test.
   pub fn accept(&self) -> (String, UnixStream) {
-    let (mut stream, _) = self.listener.accept().unwrap();
-
-    stream
-      .set_read_timeout(Some(Duration::from_secs(5)))
-      .unwrap();
+    let mut stream = accept_from(&self.commands);
 
     (read_request(&mut stream), stream)
   }
+
+  /// Returns the connection of the next client that follows events, with the
+  /// same limit on reads.
+  pub fn accept_subscriber(&self) -> UnixStream {
+    accept_from(&self.events)
+  }
+}
+
+/// Accepts a connection whose reads fail after five seconds.
+fn accept_from(listener: &UnixListener) -> UnixStream {
+  let (stream, _) = listener.accept().unwrap();
+
+  stream
+    .set_read_timeout(Some(Duration::from_secs(5)))
+    .unwrap();
+
+  stream
 }

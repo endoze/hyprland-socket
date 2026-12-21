@@ -9,17 +9,23 @@ keywords = ["hyprland", "ipc", "wayland"]
 
 [features]
 default = ["blocking"]
-# The blocking client. Without it only the I/O-free protocol core is built.
+# The blocking client. Without a client only the I/O-free protocol core is built.
 blocking = ["dep:rustix"]
+# The tokio client, which can be used alone or beside the blocking one.
+tokio = ["dep:futures-core", "dep:rustix", "dep:tokio"]
 
 [dependencies]
+futures-core = { version = "0.3.31", default-features = false, optional = true }
 rustix = { version = "1.1", default-features = false, features = ["net", "process", "std"], optional = true }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 thiserror = "2.0.21"
+tokio = { version = "1.47", features = ["io-util", "net", "time"], optional = true }
 
 [dev-dependencies]
+futures-util = { version = "0.3.31", default-features = false, features = ["std"] }
 tempfile = "3"
+tokio = { version = "1.47", features = ["macros", "rt"] }
 
 [lints.rust]
 missing_docs = "warn"
@@ -29,13 +35,29 @@ unsafe_code = "forbid"
 all-features = true
 
 [[test]]
-name = "shell"
+name = "shell_blocking"
 required-features = ["blocking"]
+
+[[test]]
+name = "shell_tokio"
+required-features = ["tokio"]
 
 [[test]]
 name = "timeout"
 required-features = ["blocking"]
 
 [[example]]
+name = "focus"
+required-features = ["blocking"]
+
+[[example]]
+name = "focus_tokio"
+required-features = ["tokio"]
+
+[[example]]
 name = "watch"
 required-features = ["blocking"]
+
+[[example]]
+name = "watch_tokio"
+required-features = ["tokio"]

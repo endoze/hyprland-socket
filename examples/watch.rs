@@ -1,4 +1,5 @@
-//! Prints the current workspaces, then every event as it arrives.
+//! Prints the current workspaces and monitors, then every event as it arrives,
+//! using the blocking client.
 //!
 //! Run inside a Hyprland session: `cargo run --example watch`.
 

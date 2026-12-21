@@ -1,8 +1,11 @@
 //! Client for the IPC sockets of the Hyprland Wayland compositor, covering
 //! everything Hyprland 0.57 answers and sends.
 //!
-//! [`Socket`] is the blocking client. It sends requests to an instance's
-//! command socket and follows its event socket:
+#![cfg_attr(feature = "blocking", doc = "[`Socket`]")]
+#![cfg_attr(not(feature = "blocking"), doc = "`Socket`")]
+//! is the blocking client, behind the `blocking` feature, which is on by
+//! default. It sends requests to an instance's command socket and follows its
+//! event socket:
 //!
 #![cfg_attr(feature = "blocking", doc = "```no_run")]
 #![cfg_attr(not(feature = "blocking"), doc = "```ignore")]
@@ -19,6 +22,31 @@
 //! # Ok::<(), hyprland_socket::Error>(())
 //! ```
 //!
+#![cfg_attr(feature = "tokio", doc = "[`AsyncSocket`]")]
+#![cfg_attr(not(feature = "tokio"), doc = "`AsyncSocket`")]
+//! is the tokio client, behind the `tokio` feature. It has the same methods,
+//! which are async, and its events and log lines are streams:
+//!
+#![cfg_attr(feature = "tokio", doc = "```no_run")]
+#![cfg_attr(not(feature = "tokio"), doc = "```ignore")]
+//! use futures_util::StreamExt;
+//! use hyprland_socket::AsyncSocket;
+//! use hyprland_socket::dispatch::{FocusWorkspace, WorkspaceSelector};
+//!
+//! # async fn example() -> hyprland_socket::Result<()> {
+//! let socket = AsyncSocket::from_env()?;
+//! println!("on workspace {}", socket.active_workspace().await?.address);
+//! socket.dispatch(FocusWorkspace::new(WorkspaceSelector::address("2"))).await?;
+//!
+//! let mut events = socket.events().await?;
+//!
+//! while let Some(event) = events.next().await {
+//!   println!("{:?}", event?);
+//! }
+//! # Ok(())
+//! # }
+//! ```
+//!
 //! # What it can send and read
 //!
 //! - [`query`]: questions about the instance, such as its windows or a config
@@ -32,7 +60,7 @@
 //! - [`Event`]: what the event socket reports.
 //! - [`log`]: Hyprland's log, its recent part or new lines as they come.
 //!
-//! [`Socket`] has a method for each query and command. [`Raw`] sends any text
+//! Both clients have a method for each query and command. [`Raw`] sends any text
 //! this crate has no type for.
 //!
 //! # Workspaces and windows
@@ -65,13 +93,17 @@ pub mod command;
 pub mod dispatch;
 mod error;
 mod event;
-#[cfg(feature = "blocking")]
+#[cfg(any(feature = "blocking", feature = "tokio"))]
 mod instance;
 mod lines;
 pub mod log;
+#[cfg(any(feature = "blocking", feature = "tokio"))]
+mod methods;
 pub mod query;
 mod reply;
 mod request;
+#[cfg(feature = "tokio")]
+mod tokio_client;
 mod window_selector;
 
 pub use batch::{Batch, RequestList};
@@ -80,7 +112,7 @@ pub use blocking::{Events, LogLines, Socket};
 pub use color::Color;
 pub use error::{Error, Result};
 pub use event::{Event, EventWorkspace, ScreencastSource};
-#[cfg(feature = "blocking")]
+#[cfg(any(feature = "blocking", feature = "tokio"))]
 pub use instance::{Instance, InstanceRoots};
 pub use lines::LineSplitter;
 pub use reply::{
@@ -91,4 +123,11 @@ pub use reply::{
   WorkspaceRule,
 };
 pub use request::{Raw, Request};
+#[cfg(feature = "tokio")]
+pub use tokio_client::{AsyncSocket, EventStream, LogStream};
 pub use window_selector::WindowSelector;
+
+/// Runs the README's examples as documentation tests.
+#[cfg(all(doctest, feature = "blocking", feature = "tokio"))]
+#[doc = include_str!("../README.md")]
+struct Readme;

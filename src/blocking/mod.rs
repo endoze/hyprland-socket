@@ -1,23 +1,21 @@
 //! The blocking client: a thin shell that finds an instance's sockets and
 //! moves bytes over them.
 //!
-//! [`Socket`]'s convenience methods sit in one file per kind of request, on
-//! top of [`Socket::send`].
+//! [`Socket`]'s methods for single queries and commands come from
+//! `crate::methods`, on top of [`Socket::send`].
 
 mod batch;
-mod commands;
 mod deadline;
 mod dispatch;
 mod events;
 mod lines;
 mod log;
-mod queries;
 
 pub use events::Events;
 pub use log::LogLines;
 
 use crate::instance::{self, COMMAND_SOCKET, EVENT_SOCKET, Instance, InstanceRoots};
-use crate::{Raw, Request, Result};
+use crate::{Request, Result};
 use deadline::DeadlineStream;
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
@@ -113,12 +111,6 @@ impl Socket {
     }
 
     request.decode(&String::from_utf8_lossy(&reply))
-  }
-
-  /// Sends any text, such as `j/workspaces` or `dispatch workspace 2`, and
-  /// returns Hyprland's reply unchanged, apart from replacing invalid UTF-8.
-  pub fn request(&self, request: &str) -> Result<String> {
-    self.send(&Raw::new(request))
   }
 
   /// Writes `request` to a new command socket connection and returns it with

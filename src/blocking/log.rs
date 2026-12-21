@@ -1,22 +1,13 @@
-//! Reading and following the log.
+//! Following the log.
 
 use super::{Socket, lines::Lines};
 use crate::Result;
-use crate::log::{FOLLOW, NewLines, RollingLog};
+use crate::log::{FOLLOW, NewLines};
 use std::fmt;
 use std::io::{self, Read};
 use std::os::unix::net::UnixStream;
 
 impl Socket {
-  /// Returns the end of Hyprland's log, about its last 4096 bytes.
-  ///
-  /// Hyprland's logging is off by default. Unless the user sets
-  /// `debug:disable_logs` to false, this is at most what was logged early in
-  /// startup.
-  pub fn recent_log(&self) -> Result<String> {
-    self.send(&RollingLog)
-  }
-
   /// Follows Hyprland's log from now on. Dropping the result closes the
   /// connection. Fails with [`Error::NoInstance`](crate::Error::NoInstance) if
   /// Hyprland has crashed.
