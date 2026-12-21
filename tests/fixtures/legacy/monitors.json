@@ -1,0 +1,25 @@
+[{
+    "id": 0,
+    "name": "DP-1",
+    "activeWorkspace": {
+        "id": -1337,
+        "name": "code, misc"
+    },
+    "specialWorkspace": {
+        "id": 0,
+        "name": ""
+    },
+    "focused": false
+},{
+    "id": 1,
+    "name": "DP-2",
+    "activeWorkspace": {
+        "id": 1,
+        "name": "1"
+    },
+    "specialWorkspace": {
+        "id": -98,
+        "name": "special:magic"
+    },
+    "focused": true
+}]

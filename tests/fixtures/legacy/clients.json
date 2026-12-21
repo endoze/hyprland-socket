@@ -1,0 +1,10 @@
+[{
+    "address": "0x5581c0a10040",
+    "workspace": {
+        "id": -98,
+        "name": "special:magic"
+    },
+    "class": "org.example.chat",
+    "title": "Chat",
+    "pid": 4001
+}]

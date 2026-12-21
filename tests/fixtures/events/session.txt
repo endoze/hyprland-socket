@@ -1,0 +1,11 @@
+workspacev2>>2,2
+focusedmonv2>>DP-3,2
+activewindow>>org.example.browser,Example page, with a comma
+activewindowv2>>5581c0a10030
+createworkspacev2>>special:chat,special:chat
+windowtitle>>ÿþ
+addedlater>>some,data
+activelayout>>example-keyboard,English (US)
+urgent>>5581c0a10040
+submap>>resize
+destroyworkspacev2>>special:chat,special:chat

@@ -1,0 +1,28 @@
+[{
+    "id": 1,
+    "name": "1",
+    "monitor": "DP-1",
+    "monitorID": 0,
+    "windows": 2,
+    "hasfullscreen": false,
+    "lastwindow": "0x5581c0a10010",
+    "lastwindowtitle": "editor"
+},{
+    "id": -98,
+    "name": "special:magic",
+    "monitor": "DP-1",
+    "monitorID": 0,
+    "windows": 1,
+    "hasfullscreen": false,
+    "lastwindow": "0x5581c0a10040",
+    "lastwindowtitle": "Chat"
+},{
+    "id": -1337,
+    "name": "code, misc",
+    "monitor": "DP-1",
+    "monitorID": 0,
+    "windows": 0,
+    "hasfullscreen": false,
+    "lastwindow": "0x0",
+    "lastwindowtitle": ""
+}]
